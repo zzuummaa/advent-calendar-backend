@@ -11,4 +11,5 @@ find_package(nlohmann_json REQUIRED)
 
 # Third-party library
 add_subdirectory(src)
+add_subdirectory(test)
 add_subdirectory(third_party)

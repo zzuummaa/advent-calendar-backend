@@ -21,7 +21,6 @@ void config_print(const Config &config)
 	std::cout << "  port: " << config.port << std::endl;
 	std::cout << "  data_dir: " << config.data_dir << std::endl;
 	std::cout << "  start_date: " << config.start_date << std::endl;
-	std::cout << std::endl;
 }
 
 void config_parse_env()
