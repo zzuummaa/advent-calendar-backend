@@ -38,7 +38,7 @@ void json_error(Response& res, const ErrorResponse& content)
 int days_from_start_ago()
 {
     DateTime date_time = moscow_date_time();
-    return iso_date_time_diff_days(date_time, global_config().start_date);
+    return iso_date_time_diff_days(date_time, config_global().start_date);
 }
 
 CollectionResponse makeCollectionResponse(const std::vector<Claim>& claim)

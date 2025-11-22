@@ -1,6 +1,7 @@
 #include "config.hpp"
 
 #include <functional>
+#include <iostream>
 #include <map>
 
 using ArgValueHandler = void(Config& config, const char*);
@@ -11,9 +12,19 @@ static const std::map<const char*, std::function<ArgValueHandler>> arg_handlers 
 	{ "start-date", [](Config& config, const char* arg) { config.data_dir = arg; } }
 };
 
-const Config &global_config() { return GLOBAL_CONFIG; }
+const Config &config_global() { return GLOBAL_CONFIG; }
 
-void parse_env()
+void config_print(const Config &config)
+{
+	std::cout << "Config: " << std::endl;
+	std::cout << "  host: " << config.host << std::endl;
+	std::cout << "  port: " << config.port << std::endl;
+	std::cout << "  data_dir: " << config.data_dir << std::endl;
+	std::cout << "  start_date: " << config.start_date << std::endl;
+	std::cout << std::endl;
+}
+
+void config_parse_env()
 {
 	// Optionally read env vars
 	const char *env_port = std::getenv("NY_SERVER_PORT");

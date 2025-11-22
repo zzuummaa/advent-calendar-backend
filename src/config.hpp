@@ -12,8 +12,10 @@ struct Config {
 	DateTime start_date = DateTime{.tm_mday = 1, .tm_mon = 11, .tm_year = 2025 - 1900};
 };
 
-const Config& global_config();
+const Config& config_global();
 
-void parse_env();
+void config_print(const Config&);
+
+void config_parse_env();
 
 void parse_args(int argc, char **argv);
