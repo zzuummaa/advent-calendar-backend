@@ -8,8 +8,6 @@
 
 struct User {
 	std::string user_id; // equals device_id in minimal design
-	std::string device_id;
-	std::string display_name;
 	std::string created_at; // ISO timestamp, Moscow +03:00
 };
 
@@ -24,8 +22,6 @@ inline void to_json(nlohmann::json &j, const User &u)
 {
 	j = nlohmann::json{
 		{"user_id", u.user_id},
-		{"device_id", u.device_id},
-		{"display_name", u.display_name},
 		{"created_at", u.created_at}
 	};
 }
@@ -33,8 +29,6 @@ inline void to_json(nlohmann::json &j, const User &u)
 inline void from_json(const nlohmann::json &j, User &u)
 {
 	u.user_id = j.value("user_id", std::string());
-	u.device_id = j.value("device_id", std::string());
-	u.display_name = j.value("display_name", std::string());
 	u.created_at = j.value("created_at", std::string());
 }
 

@@ -1,4 +1,4 @@
-#include "store.hpp"
+#include "store/file_store.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -61,7 +61,7 @@ namespace {
 
 // --- Store implementation ---
 
-Store::Store(const std::string &data_dir)
+FileStore::FileStore(const std::string &data_dir)
 {
 	fs::create_directories(data_dir);
 	users_path_ = (fs::path(data_dir) / "users.json").string();
@@ -70,7 +70,7 @@ Store::Store(const std::string &data_dir)
 	ensure_json_file_exists(collections_path_);
 }
 
-std::vector<User> Store::list_users()
+std::vector<User> FileStore::list_users()
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(users_path_);
@@ -82,7 +82,7 @@ std::vector<User> Store::list_users()
 	return out;
 }
 
-std::optional<User> Store::find_user_by_device(const std::string &device_id)
+std::optional<User> FileStore::find_user_by_device(const std::string &device_id)
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(users_path_);
@@ -96,15 +96,13 @@ std::optional<User> Store::find_user_by_device(const std::string &device_id)
 	return std::nullopt;
 }
 
-void Store::upsert_user(const User &user)
+void FileStore::upsert_user(const User &user)
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json jusers = load_json_or_empty(users_path_);
 	bool found = false;
 	for (auto &juser: jusers) {
-		if (juser.value("device_id", std::string()) == user.device_id) {
-			// update fields (but keep created_at if present)
-			juser["display_name"] = user.display_name;
+		if (juser.value("user_id", std::string()) == user.user_id) {
 			// preserve existing created_at if present
 			if (!juser.value("created_at", std::string()).empty()) {
 				// do nothing
@@ -121,7 +119,7 @@ void Store::upsert_user(const User &user)
 	atomic_write(users_path_, jusers.dump(2));
 }
 
-std::vector<Claim> Store::list_claims()
+std::vector<Claim> FileStore::list_claims()
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(collections_path_);
@@ -133,7 +131,7 @@ std::vector<Claim> Store::list_claims()
 	return out;
 }
 
-std::vector<Claim> Store::find_claims_by_user(const std::string &user_id)
+std::vector<Claim> FileStore::find_claims_by_user(const std::string &user_id)
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(collections_path_);
@@ -147,7 +145,7 @@ std::vector<Claim> Store::find_claims_by_user(const std::string &user_id)
 	return out;
 }
 
-bool Store::exists_claim(const std::string &user_id, int image_id)
+bool FileStore::exists_claim(const std::string &user_id, int image_id)
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(collections_path_);
@@ -159,7 +157,7 @@ bool Store::exists_claim(const std::string &user_id, int image_id)
 	return false;
 }
 
-void Store::add_claim(const Claim &c)
+void FileStore::add_claim(const Claim &c)
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(collections_path_);
@@ -173,7 +171,7 @@ void Store::add_claim(const Claim &c)
 	atomic_write(collections_path_, j.dump(2));
 }
 
-std::map<std::string, int> Store::counts_per_user()
+std::map<std::string, int> FileStore::counts_per_user()
 {
 	std::lock_guard<std::mutex> lk(mutex_);
 	json j = load_json_or_empty(collections_path_);

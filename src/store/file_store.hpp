@@ -8,10 +8,16 @@
 #include <optional>
 
 // Store class declaration: thread-safe JSON-backed store for users & claims
-class Store {
+class FileStore {
 public:
 	// Construct with base data directory, e.g. "./data"
-	explicit Store(const std::string &data_dir);
+	explicit FileStore(const std::string &data_dir);
+
+	FileStore(const FileStore&) = delete;
+	FileStore(FileStore&&) = delete;
+
+	FileStore& operator=(const FileStore&) = delete;
+	FileStore& operator=(FileStore&&) = delete;
 
 	// Users
 	std::vector<User> list_users();

@@ -1,4 +1,4 @@
-#include "images.hpp"
+#include "store/images.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -8,6 +8,11 @@ namespace fs = std::filesystem;
 
 static std::string images_dir(const std::string &data_dir) {
 	return data_dir + "/images";
+}
+
+std::string get_image_url(int id)
+{
+	return "/images/" + std::to_string(id) + ".png";
 }
 
 bool image_file_exists(const std::string &data_dir, int id) {

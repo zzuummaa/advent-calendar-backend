@@ -1,4 +1,6 @@
-#include "routes.hpp"
+#include "transport/routes.hpp"
+
+#include "config.hpp"
 
 #include <httplib.h>
 
@@ -12,31 +14,19 @@ using namespace httplib;
 namespace fs = std::filesystem;
 using json = nlohmann::json;
 
-// Simple config loader from env or defaults
-struct Config {
-    std::string host = "0.0.0.0";
-    int port = 8080;
-    std::string data_dir = "./data";
-};
-
 int main(int argc, char **argv) {
-    Config cfg;
-    // Optionally read env vars
-    const char *env_port = std::getenv("NY_SERVER_PORT");
-    if (env_port) cfg.port = std::atoi(env_port);
-    const char *env_data = std::getenv("NY_DATA_DIR");
-    if (env_data) cfg.data_dir = std::string(env_data);
+    std::cout << "Start date and time: " << global_config().start_date << std::endl;
 
     // Ensure data dirs exist
-    fs::create_directories(cfg.data_dir + "/images");
+    fs::create_directories(global_config().data_dir + "/images");
 
-    Store store(cfg.data_dir);
+    FileStore store(global_config().data_dir);
     Server server;
 
-    setup_routes(server, store, cfg.data_dir);
+    setup_routes(server, store, global_config().data_dir);
 
-    std::cout << "Starting server on " << cfg.host << ":" << cfg.port << " ..." << std::endl;
-    server.listen(cfg.host, cfg.port);
+    std::cout << "Starting server on " << global_config().host << ":" << global_config().port << " ..." << std::endl;
+    server.listen(global_config().host, global_config().port);
 
     return 0;
 }
