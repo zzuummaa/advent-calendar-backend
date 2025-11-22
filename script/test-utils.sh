@@ -1,6 +1,5 @@
 #!/bin/bash
 
-DATE_ISO_APP="date +\"%Y-%m-%dT%H:%M:%S%:z\""
 SERVER_APP=$ROOT_DIR/cmake-build-debug/src/advserver
 
 server_wait () {
@@ -10,7 +9,8 @@ server_wait () {
 }
 
 server_start () {
-	NE_START_DATE=$DATE_ISO_APP $SERVER_APP &
+	source $ROOT_DIR/script/test-env.sh
+	$SERVER_APP &
 	server_pid=$!
 	echo "server_start: pid=$server_pid"
 }

@@ -27,11 +27,11 @@ void config_print(const Config &config)
 void config_parse_env()
 {
 	// Optionally read env vars
-	const char *env_port = std::getenv("NY_SERVER_PORT");
+	const char *env_port = std::getenv("AC_SERVER_PORT");
 	if (env_port) GLOBAL_CONFIG.port = std::atoi(env_port);
-	const char *env_data = std::getenv("NY_DATA_DIR");
+	const char *env_data = std::getenv("AC_DATA_DIR");
 	if (env_data) GLOBAL_CONFIG.data_dir = std::string(env_data);
-	const char *env_start_date = std::getenv("NY_START_DATE");
+	const char *env_start_date = std::getenv("AC_START_DATE");
 	if (env_start_date) GLOBAL_CONFIG.start_date = parse_iso_date_time(env_start_date);
 }
 
