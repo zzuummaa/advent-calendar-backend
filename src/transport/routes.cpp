@@ -67,6 +67,7 @@ void setup_routes(Server &svr, FileStore& store, const std::string &data_dir) {
 
         bool claimed = store.exists_claim(device, image_id);
         json resp = {
+            { "status", 200 },
             {"date", now_iso_moscow()},
             {"image_id", image_id},
             {"filename", std::to_string(image_id) + ".png"},
@@ -75,8 +76,8 @@ void setup_routes(Server &svr, FileStore& store, const std::string &data_dir) {
         res.set_content(resp.dump(), "application/json");
     });
 
-    // POST /daily/claim
-    svr.Post("/daily/claim", [&store](const Request& req, Response& res) {
+    // GET /daily/claim
+    svr.Get("/daily/claim", [&store](const Request& req, Response& res) {
         std::string device = get_device_id(req).value();
 
         auto days_from_start = days_from_start_ago();
@@ -108,8 +109,8 @@ void setup_routes(Server &svr, FileStore& store, const std::string &data_dir) {
     svr.Get("/collection", [&store](const Request& req, Response& res) {
         std::string device = get_device_id(req).value();
         std::vector<Claim> items = store.find_claims_by_user(device);
-        auto response = makeCollectionResponse(items);
-        res.set_content(to_json(response), "application/json");
+        CollectionResponse response = makeCollectionResponse(items);
+        res.set_content(to_json(response).dump(), "application/json");
     });
 
     // TODO refactor
@@ -153,5 +154,28 @@ void setup_routes(Server &svr, FileStore& store, const std::string &data_dir) {
     svr.Get("/status", [](const Request&, Response& res){
         json ok = { {"status","ok"} };
         res.set_content(ok.dump(), "application/json");
+    });
+
+    svr.set_error_logger([](const Error& err, const Request* req) {
+      std::cerr << to_string(err) << " while processing request";
+      if (req) {
+        std::cerr << ", client: " << req->get_header_value("X-Forwarded-For")
+                  << ", request: '" << req->method << " " << req->path << " " << req->version << "'"
+                  << ", host: " << req->get_header_value("Host");
+      }
+      std::cerr << std::endl;
+    });
+
+    svr.set_exception_handler([](const auto &req, auto &res, std::exception_ptr ep) {
+        std::string error;
+        try {
+            std::rethrow_exception(ep);
+        } catch (std::exception &e) {
+            error = e.what();
+        } catch (...) {
+            // See the following NOTE
+            error = "unknown error";
+        }
+        json_error(res, { .status = 500, .error = error });
     });
 }

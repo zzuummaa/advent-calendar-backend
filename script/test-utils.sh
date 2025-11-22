@@ -6,6 +6,10 @@ SERVER_APP=$BUILD_DIR/src/advserver
 
 source $ROOT_DIR/script/test-env.sh
 
+server_data_dir_clear () {
+	rm -rf "$AC_DATA_DIR/*.json"
+}
+
 server_wait () {
 	sleep 0.5
 	while ! netstat -tna | grep 'LISTEN\>' | grep -q ":$AC_SERVER_PORT\>"; do
